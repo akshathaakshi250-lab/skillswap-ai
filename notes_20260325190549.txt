@@ -1,0 +1,218 @@
+03.25 7:05 PM
+Project
+<!DOCTYPE html>
+<html>
+<head>
+<title>SkillSwap AI</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+
+body{
+font-family: Arial;
+text-align:center;
+background:#eef2f3;
+}
+
+.container{
+background:white;
+width:420px;
+margin:30px auto;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px gray;
+}
+
+input{
+width:90%;
+padding:8px;
+margin:6px;
+}
+
+button{
+padding:10px 20px;
+background:#007bff;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+margin-top:10px;
+transition:0.3s;
+}
+
+button:hover{
+background:#0056b3;
+transform:scale(1.05);
+}
+
+#chatbox{
+border:1px solid gray;
+height:120px;
+overflow:auto;
+text-align:left;
+padding:5px;
+margin-top:10px;
+}
+
+.star{
+font-size:22px;
+cursor:pointer;
+}
+
+#map{
+height:250px;
+margin-top:10px;
+}
+
+</style>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+let partners=[
+{name:"Rahul",skill:"Python",lat:12.97,lng:77.59},
+{name:"Ananya",skill:"Photoshop",lat:12.98,lng:77.58},
+{name:"Kiran",skill:"Public Speaking",lat:12.96,lng:77.57},
+{name:"Arjun",skill:"Web Design",lat:12.99,lng:77.60}
+];
+
+let currentPartner="";
+
+function findPartner(){
+
+let teach=document.getElementById("teach").value;
+let learn=document.getElementById("learn").value;
+
+let match=partners.find(p =>
+p.skill.toLowerCase()===learn.toLowerCase()
+);
+
+if(match){
+
+currentPartner=match.name;
+
+alert("AI found a learning partner!");
+
+document.getElementById("result").innerHTML=
+
+"<h3>AI Match Found</h3>"+
+"<p><b>"+match.name+"</b> teaches "+match.skill+"</p>"+
+"<p>They want to learn "+teach+"</p>"+
+"<button onclick='startChat()'>Connect</button>";
+
+}else{
+
+document.getElementById("result").innerHTML=
+"<p>No partner found. Try another skill.</p>";
+
+}
+
+}
+
+function startChat(){
+
+document.getElementById("chat").style.display="block";
+document.getElementById("mapSection").style.display="block";
+
+setTimeout(loadMap,200);
+
+}
+
+function sendMessage(){
+
+let msg=document.getElementById("message").value;
+
+let chatbox=document.getElementById("chatbox");
+
+chatbox.innerHTML+="<p><b>You:</b> "+msg+"</p>";
+chatbox.innerHTML+="<p><b>"+currentPartner+":</b> Great! Let's learn together.</p>";
+
+document.getElementById("message").value="";
+
+document.getElementById("rating").style.display="block";
+
+}
+
+function rate(n){
+
+document.getElementById("ratingResult").innerHTML=
+"You rated "+currentPartner+" "+n+" stars ⭐";
+
+}
+
+function loadMap(){
+
+let map=L.map('map').setView([12.97,77.59],13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19
+}).addTo(map);
+
+partners.forEach(p=>{
+L.marker([p.lat,p.lng]).addTo(map)
+.bindPopup(p.name+" - "+p.skill);
+});
+
+}
+
+</script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>SkillSwap AI</h2>
+<p><i>Smart Peer Learning Platform</i></p>
+
+<input type="text" placeholder="Your Name">
+
+<input id="teach" type="text" placeholder="Skill you can teach">
+
+<input id="learn" type="text" placeholder="Skill you want to learn">
+
+<button onclick="findPartner()">Find Partner</button>
+
+<div id="result"></div>
+
+<div id="chat" style="display:none">
+
+<h3>Chat</h3>
+
+<div id="chatbox"></div>
+
+<input id="message" type="text" placeholder="Type message">
+
+<button onclick="sendMessage()">Send</button>
+
+</div>
+
+<div id="mapSection" style="display:none">
+
+<h3>SkillSwap Map</h3>
+
+<div id="map"></div>
+
+</div>
+
+<div id="rating" style="display:none">
+
+<h3>Rate Teaching</h3>
+
+<span class="star" onclick="rate(1)">⭐</span>
+<span class="star" onclick="rate(2)">⭐</span>
+<span class="star" onclick="rate(3)">⭐</span>
+<span class="star" onclick="rate(4)">⭐</span>
+<span class="star" onclick="rate(5)">⭐</span>
+
+<p id="ratingResult"></p>
+
+</div>
+
+</div>
+
+</body>
+</html>
